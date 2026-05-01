@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Hadík Bobííík 🐍</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: clamp(24px, 8vw, 48px);
+            margin: 15px 0;
+            color: #ffcc00;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* MENU SCREEN */
+        #menuScreen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .menu-title {
+            text-align: center;
+            font-size: clamp(20px, 6vw, 36px);
+            color: #ffcc00;
+            margin-bottom: 10px;
+        }
+
+        .difficulty-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .difficulty-label {
+            text-align: center;
+            font-size: 18px;
+            color: #aaa;
+            margin-top: 10px;
+        }
+
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .diff-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #333 0%, #444 100%);
+            border: 3px solid #555;
+            border-radius: 12px;
+            color: white;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .diff-btn:active {
+            transform: scale(0.95);
+        }
+
+        .diff-btn.selected {
+            background: linear-gradient(135deg, #ffcc00 0%, #ff9900 100%);
+            border-color: #ffcc00;
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+
+        .start-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #00cc88 0%, #00aa66 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: clamp(16px, 5vw, 20px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 204, 136, 0.4);
+            touch-action: manipulation;
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(0, 204, 136, 0.6);
+        }
+
+        .high-score-display {
+            text-align: center;
+            font-size: clamp(16px, 4vw, 20px);
+            color: #ffcc00;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+        }
+
+        /* GAME SCREEN */
+        #gameScreen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+        }
+
+        #score {
+            font-size: clamp(16px, 4vw, 20px);
+            font-weight: bold;
+            color: #ffcc00;
+        }
+
+        .pause-btn {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, #ff6600 0%, #ff5500 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .pause-btn:active {
+            transform: scale(0.95);
+        }
+
+        canvas {
+            background: #000;
+            border: 4px solid #444;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            max-height: 60vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+            max-width: 300px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            aspect-ratio: 1;
+            min-height: 60px;
+            background: linear-gradient(135deg, #333 0%, #444 100%);
+            border: 2px solid #555;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(28px, 8vw, 32px);
+            cursor: pointer;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            background: linear-gradient(135deg, #555 0%, #666 100%);
+            transform: scale(0.95);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* GAME OVER SCREEN */
+        #gameOverScreen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border: 3px solid #ff3333;
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .game-over-title {
+            font-size: clamp(24px, 8vw, 40px);
+            color: #ff3333;
+            text-shadow: 0 0 20px rgba(255, 51, 51, 0.5);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .final-score {
+            font-size: clamp(20px, 6vw, 32px);
+            color: #ffcc00;
+            margin: 10px 0;
+        }
+
+        .new-record {
+            font-size: clamp(16px, 5vw, 22px);
+            color: #00ff00;
+            font-weight: bold;
+            text-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+            animation: pulse 1s infinite;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .menu-btn, .restart-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            touch-action: manipulation;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #00cc88 0%, #00aa66 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 204, 136, 0.4);
+        }
+
+        .restart-btn:active {
+            transform: scale(0.98);
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #333 0%, #444 100%);
+            color: white;
+            border: 2px solid #555;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* PAUSE OVERLAY */
+        #pauseOverlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            gap: 20px;
+        }
+
+        .pause-content {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 40px 30px;
+            border-radius: 15px;
+            border: 3px solid #ffcc00;
+        }
+
+        .pause-title {
+            font-size: clamp(24px, 8vw, 40px);
+            color: #ffcc00;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+        }
+
+        .resume-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #00cc88 0%, #00aa66 100%);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: clamp(14px, 4vw, 16px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 204, 136, 0.4);
+            touch-action: manipulation;
+        }
+
+        .resume-btn:active {
+            transform: scale(0.98);
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 5px;
+                min-height: 100dvh;
+            }
+
+            .controls {
+                max-width: 280px;
+            }
+
+            canvas {
+                max-height: 50vh;
+            }
+        }
+
+        @media (orientation: landscape) {
+            body {
+                min-height: 100vh;
+            }
+
+            h1 {
+                margin: 5px 0;
+            }
+
+            .container {
+                gap: 10px;
+            }
+
+            canvas {
+                max-height: 85vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- MENU SCREEN -->
+    <div id="menuScreen" class="container">
+        <h1>🐍 Hadík Bobííík 🌈</h1>
+        <div class="menu-title">Vyber obtížnost</div>
+        
+        <div class="difficulty-section">
+            <div class="difficulty-label">Obtížnost:</div>
+            <div class="difficulty-buttons">
+                <button class="diff-btn" onclick="setDifficulty('easy', this)">😴 Lehká</button>
+                <button class="diff-btn selected" onclick="setDifficulty('normal', this)">🎯 Normální</button>
+                <button class="diff-btn" onclick="setDifficulty('hard', this)">🔥 Těžká</button>
+            </div>
+        </div>
+
+        <div class="high-score-display">
+            🏆 Nejlepší skóre: <span id="bestScore">0</span>
+        </div>
+
+        <button class="start-btn" onclick="startGame()">▶️ SPUSTIT HRU</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="container">
+        <h1>🐍 Hadík Bobííík 🌈</h1>
+        
+        <div class="game-header">
+            <div id="score">Skóre: 0</div>
+            <button class="pause-btn" id="pauseBtn" onclick="togglePause()">⏸️ PAUZA</button>
+        </div>
+
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+        <div class="controls">
+            <div></div>
+            <button class="btn" onclick="changeDir('up')" id="btnUp">▲</button>
+            <div></div>
+            <button class="btn" onclick="changeDir('left')" id="btnLeft">◀</button>
+            <button class="btn" onclick="changeDir('down')" id="btnDown">▼</button>
+            <button class="btn" onclick="changeDir('right')" id="btnRight">▶</button>
+        </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameOverScreen" class="container">
+        <div>
+            <h1 class="game-over-title">💀 GAME OVER 💀</h1>
+            <div class="final-score" id="finalScore">Skóre: 0</div>
+            <div id="newRecord" class="new-record" style="display:none;">🏆 NOVÝ REKORD! 🏆</div>
+        </div>
+        <div class="game-over-buttons">
+            <button class="restart-btn" onclick="backToMenu()">↻ HRÁ ZNOVA</button>
+            <button class="menu-btn" onclick="backToMenu()">↩️ MENU</button>
+        </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="pauseOverlay">
+        <div class="pause-content">
+            <div class="pause-title">⏸️ PAUZA</div>
+            <p style="font-size: 18px; margin-bottom: 20px; color: #aaa;">Stiskni SPACE nebo klikni tlačítko</p>
+            <button class="resume-btn" onclick="togglePause()">▶️ POKRAČOVAT</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const scoreDiv = document.getElementById("score");
+        const pauseBtn = document.getElementById("pauseBtn");
+        const pauseOverlay = document.getElementById("pauseOverlay");
+
+        let score = 0;
+        let bestScore = localStorage.getItem('bestScore') || 0;
+        let box = 20;
+        let snake = [{x: 10 * box, y: 10 * box}];
+        let food = { x: Math.floor(Math.random()*19+1)*box, y: Math.floor(Math.random()*19+1)*box };
+        let d = "right";
+        let nextD = "right";
+        let game = null;
+        let isPaused = false;
+        let gameActive = false;
+        let difficulty = 'normal';
+        let gameSpeed = { easy: 150, normal: 120, hard: 80 };
+
+        // Aktualizuj best score na úvodní obrazovce
+        document.getElementById('bestScore').textContent = bestScore;
+
+        function setDifficulty(level, btn) {
+            difficulty = level;
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        }
+
+        function startGame() {
+            document.getElementById('menuScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'flex';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            
+            score = 0;
+            snake = [{x: 10 * box, y: 10 * box}];
+            d = "right";
+            nextD = "right";
+            food = { x: Math.floor(Math.random()*19+1)*box, y: Math.floor(Math.random()*19+1)*box };
+            isPaused = false;
+            gameActive = true;
+            pauseOverlay.style.display = 'none';
+            pauseBtn.textContent = '⏸️ PAUZA';
+            
+            scoreDiv.innerHTML = "Skóre: 0";
+            
+            if(game) clearInterval(game);
+            game = setInterval(draw, gameSpeed[difficulty]);
+        }
+
+        function togglePause() {
+            if(!gameActive) return;
+            
+            isPaused = !isPaused;
+            if(isPaused) {
+                clearInterval(game);
+                pauseOverlay.style.display = 'flex';
+                pauseBtn.textContent = '▶️ POKRAČUJ';
+            } else {
+                pauseOverlay.style.display = 'none';
+                pauseBtn.textContent = '⏸️ PAUZA';
+                game = setInterval(draw, gameSpeed[difficulty]);
+            }
+        }
+
+        function changeDir(dir) {
+            if(dir == "left" && d != "right") nextD = "left";
+            else if(dir == "up" && d != "down") nextD = "up";
+            else if(dir == "right" && d != "left") nextD = "right";
+            else if(dir == "down" && d != "up") nextD = "down";
+        }
+
+        // Klávesnice - šipky
+        document.addEventListener("keydown", (e) => {
+            if(e.key === " " || e.code === "Space") {
+                e.preventDefault();
+                togglePause();
+                return;
+            }
+            if(!gameActive || isPaused) return;
+            
+            if(e.keyCode == 37 && d != "right") nextD = "left";
+            else if(e.keyCode == 38 && d != "down") nextD = "up";
+            else if(e.keyCode == 39 && d != "left") nextD = "right";
+            else if(e.keyCode == 40 && d != "up") nextD = "down";
+        });
+
+        // SWIPE gesta pro mobil
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchEndX = 0;
+        let touchEndY = 0;
+
+        canvas.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, false);
+
+        canvas.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            touchEndY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, false);
+
+        function handleSwipe() {
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
+            const threshold = 50;
+
+            if(Math.abs(diffX) > Math.abs(diffY)) {
+                // Horizontální swipe
+                if(diffX > threshold && d != "right") nextD = "left";
+                else if(diffX < -threshold && d != "left") nextD = "right";
+            } else {
+                // Vertikální swipe
+                if(diffY > threshold && d != "down") nextD = "up";
+                else if(diffY < -threshold && d != "up") nextD = "down";
+            }
+        }
+
+        function draw() {
+            if(isPaused) return;
+            
+            d = nextD;
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Nakresluj hada s duhovými barvami
+            for(let i = 0; i < snake.length; i++) {
+                ctx.fillStyle = `hsl(${(i * 20) % 360}, 100%, 50%)`;
+                ctx.fillRect(snake[i].x, snake[i].y, box, box);
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+                ctx.lineWidth = 1;
+                ctx.strokeRect(snake[i].x, snake[i].y, box, box);
+            }
+
+            // Nakresluj jídlo
+            ctx.font = "bold 18px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(score > 0 && score % 5 === 0 ? "💀" : "🍋", food.x + box/2, food.y + box/2);
+
+            let snakeX = snake[0].x;
+            let snakeY = snake[0].y;
+
+            if(d == "left") snakeX -= box;
+            if(d == "up") snakeY -= box;
+            if(d == "right") snakeX += box;
+            if(d == "down") snakeY += box;
+
+            // Kontrola sjetí jídla
+            if(snakeX == food.x && snakeY == food.y) {
+                score++;
+                scoreDiv.innerHTML = "Skóre: " + score;
+                food = { x: Math.floor(Math.random()*19+1)*box, y: Math.floor(Math.random()*19+1)*box };
+            } else {
+                snake.pop();
+            }
+
+            let newHead = { x: snakeX, y: snakeY };
+
+            // Game over - kolize se stěnou nebo sebou
+            if(snakeX < 0 || snakeX >= canvas.width || snakeY < 0 || snakeY >= canvas.height || collision(newHead, snake)) {
+                gameOver();
+                return;
+            }
+
+            snake.unshift(newHead);
+        }
+
+        function collision(head, array) {
+            for(let i = 0; i < array.length; i++) {
+                if(head.x == array[i].x && head.y == array[i].y) return true;
+            }
+            return false;
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(game);
+            
+            // Kontrola nového rekordu
+            const isNewRecord = score > bestScore;
+            if(isNewRecord) {
+                bestScore = score;
+                localStorage.setItem('bestScore', bestScore);
+                document.getElementById('bestScore').textContent = bestScore;
+            }
+
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'flex';
+            document.getElementById('finalScore').textContent = `Skóre: ${score}`;
+            
+            const newRecordDiv = document.getElementById('newRecord');
+            if(isNewRecord) {
+                newRecordDiv.style.display = 'block';
+            } else {
+                newRecordDiv.style.display = 'none';
+            }
+        }
+
+        function backToMenu() {
+            gameActive = false;
+            isPaused = false;
+            clearInterval(game);
+            pauseOverlay.style.display = 'none';
+            document.getElementById('menuScreen').style.display = 'flex';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+        }
+
+        // Space pro pauzu
+        document.addEventListener('keydown', (e) => {
+            if((e.key === ' ' || e.code === 'Space') && gameActive) {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+    </script>
+</body>
+</html>
